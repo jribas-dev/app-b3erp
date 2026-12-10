@@ -12,6 +12,14 @@ Required env:
 - `BACKEND_URL` — REST API base.
 - `JWT_SECRET` — segredo HS256 compartilhado com o backend. O middleware verifica o JWT localmente (sem round-trip a `/backend/session`) — se o secret divergir do backend, todas as sessões viram inválidas. `NODE_ENV` também é lido para gate de cookies `secure`.
 
+### Produção ≠ dev local
+
+A produção (VPS, PM2) roda **Node 22.9.0 / npm 10.8.3**; o dev local usa Node 22.23.1 / npm 11. Código e dependências precisam funcionar no 22.9.0, e o `package-lock.json` commitado deve estar no formato do npm 10.8.3 (o npm 11 grava campos `libc` e lista dependências empacotadas de outro jeito). Depois de qualquer `npm install`/`update`/`audit fix` local, normalize antes de commitar:
+
+```bash
+npx -y npm@10.8.3 install --package-lock-only
+```
+
 ## Backend API
 
 All backend communication goes through server actions in `src/lib/`. The REST API is documented in:
