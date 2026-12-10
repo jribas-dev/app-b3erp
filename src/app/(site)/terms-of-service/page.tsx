@@ -42,8 +42,8 @@ export default function TermsOfService() {
                     {" "}
                     3B3 SISTEMAS E CONSULTORIA
                   </strong>
-                  , pessoa jurídica inscrita no CNPJ 23.281.549/0001-05, com
-                  sede em Ribeirão Preto, São Paulo.
+                  , pessoa jurídica inscrita nos CNPJ 23.281.549/0001-05 e 62.515.965/0001-74 e 05.692.408/0001-95, com
+                  sede principal em Ribeirão Preto, São Paulo.
                 </p>
                 <div className="bg-muted/50 p-4 rounded-lg border">
                   <h3 className="font-semibold mb-2 text-foreground">
