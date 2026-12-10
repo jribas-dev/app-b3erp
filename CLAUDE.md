@@ -4,24 +4,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Commands
 
-```bash
-npm run dev      # Next.js dev server (http://localhost:3000)
-npm run build    # Production build
-npm run start    # Run production build
-npm run lint     # ESLint (eslint-config-next)
-```
-
 No test runner is configured.
 
-## Stack
-
-- **Next.js 15.3** (App Router, RSC) + **React 19** + **TypeScript 5.9**
-- **Tailwind CSS v4** (PostCSS-based, no `tailwind.config.*`; tokens live in [src/app/globals.css](src/app/globals.css))
-- **shadcn/ui** ("new-york" style) — generated into [src/components/ui/](src/components/ui/); Lucide icon set
-- **react-hook-form** + **zod** (`@hookform/resolvers`)
-- **next-themes** for light/dark switching
-
-Path alias: `@/* → src/*` (see [tsconfig.json](tsconfig.json)).
+## Environment
 
 Required env:
 - `BACKEND_URL` — REST API base.
@@ -54,46 +39,13 @@ The application has 6 distinct actors. Routes and UI are gated by `roleFront` (a
 
 **Currently implemented (partial):** actors 2, 3, and 4.
 
-### Route → Actor mapping (current)
-
-- `/saler/orders` — Lançamento de Pedidos → actors 3, 4
-- `/saler/orders-history` — Histórico de Pedidos → actors 3, 4
-- `/saler/price-table` — Tabela de Preços → actors 3, 4
-- `/saler/performance` — Analisar desempenho → actors 3, 4
-- `/saler/customers` — Lista de Clientes → actor 3
-- `/saler/team` — Configurar Equipe → actor 3
-- `/admin/graph` — Dashboard com Gráficos → actor 2
-- `/admin/grid` — Pesquisas em Grid → actor 2
-- `/buyer/edit` — Dados do Comprador → actor 5
-- `/buyer/orders` — Pedido de Compra → actor 5
-- `/buyer/orders-history` — Histórico de Pedidos (compra) → actor 5
-
 ## Architecture
-
-### Two route groups under `src/app/`
-
-- **`(site)/`** — public routes: `auth/{login,lost-password,reset-password}`, `privacy-policy`, `terms-of-service`, `user-pre`. Has its own [layout.tsx](src/app/(site)/layout.tsx).
-- **`(dash)/`** — authenticated routes wrapped by [src/app/(dash)/layout.tsx](src/app/(dash)/layout.tsx) (`HeaderPrivate` + `Footer`). Subdivided by role:
-  - `home/` — landing after login; also where instance selection happens when `session.instanceName` is missing.
-  - `admin/` — admin role only: management dashboards (graph, grid) — actor 2.
-  - `saler/` — saler + supersaler roles: sales operations (orders, orders-history, performance, price-table) plus customers/team for supersaler — actors 3 and 4.
-  - `buyer/` — buyer role only: purchase orders (edit, orders, orders-history) — actor 5.
-  - `inventory/` *(future)* — inventory role only: stock operations — actor 6.
 
 ### Auth & session model
 
 The app is a **frontend for an external REST backend** at `BACKEND_URL`. There are no API routes in this repo; auth state lives entirely in HTTP-only cookies set by the Next layer.
 
-Three cookies, all `httpOnly`/`sameSite=strict`:
-- `accessToken` — 15 min before instance is picked, 3 h after.
-- `refreshToken` — 7 days, only issued **after** an instance is selected (`POST /auth/instance`).
-- `rememberMe` — `"true"`/`"false"` flag the middleware uses to decide whether to auto-redirect a logged-in user away from `/auth/login`.
-
-Two-stage login:
-1. `POST /auth/login` → returns short-lived `accessToken` only. User lands on `/home` to pick a tenant ("instância").
-2. `POST /auth/instance` with `{ dbId }` → returns longer `accessToken` + `refreshToken`. Session now has `instanceName`, `dbId`, `roleFront`, `roleBack`.
-
-Server-side actions ("use server") in [src/lib/auth.service.ts](src/lib/auth.service.ts) own all cookie writes (`loginAction`, `selectInstanceAction`, `refreshTokenAction`, `logoutAction`, `getSessionAction`, `getUserInstancesAction`). Client components consume them through hooks in [src/hooks/](src/hooks/) (`useAuth`, `useSession`, `useUserInstances`, `useUserEdit`, `useLostPassword`).
+Server-side actions ("use server") in [src/lib/auth.service.ts](src/lib/auth.service.ts) own all cookie writes. Client components consume them through hooks in [src/hooks/](src/hooks/).
 
 ### Middleware = the gatekeeper
 
